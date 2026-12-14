@@ -1,18 +1,19 @@
-const addButton = document.querySelector('.add-button');
-const fileInput = document.getElementById('file-input');
-const memoryImage = document.querySelector('.memory-card img');
-
-addButton.addEventListener('click', () => {
-    fileInput.click();
-});
-
-fileInput.addEventListener('change', () => {
-    const file = fileInput.files[0];
-    if (file) {
-        const reader = new FileReader();
-        reader.onload = () => {
-            memoryImage.src = reader.result;
-        };
-        reader.readAsDataURL(file);
-    }
+const input = document.getElementById('file-input');
+const memory = document.getElementById('memory-image');
+const status = document.getElementById('memory-status');
+try { const saved = localStorage.getItem('sigmafam-memory'); if (saved) memory.src = saved; } catch (_) { /* The default photo remains available. */ }
+document.getElementById('add-memory').addEventListener('click', () => input.click());
+input.addEventListener('change', () => {
+  const file = input.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) { status.textContent = 'Please choose an image file.'; return; }
+  const reader = new FileReader();
+  reader.onerror = () => { status.textContent = 'Could not read that photo. Please try another.'; };
+  reader.onload = () => {
+    memory.src = reader.result;
+    try { localStorage.setItem('sigmafam-memory', reader.result); status.textContent = 'Photo saved in this browser.'; }
+    catch (_) { status.textContent = 'Photo shown for now, but it could not be saved in this browser. Try a smaller image.'; }
+  };
+  reader.readAsDataURL(file);
+  input.value = '';
 });
